@@ -11,6 +11,8 @@ final class RegistryEventRouter {
     private let dispatcher: ShortcutEventDispatcher
     private let listenerID = UUID()
     private var isRegistered = false
+    private var generation: UInt64 = 0
+    var onInterruption: (() -> Void)?
 
     /// Debug sink. `nil` — the default — is the recording gate: with nothing
     /// attached the hot path pays one optional test and builds no event.
@@ -23,9 +25,11 @@ final class RegistryEventRouter {
     func push(_ matcher: any ContextMatching) {
         stack.append(matcher)
         if !isRegistered {
-            dispatcher.register(id: listenerID) { [weak self] event in
+            dispatcher.register(id: listenerID, onInterruption: { [weak self] in
+                self?.handleInterruption()
+            }, handler: { [weak self] event in
                 self?.handle(event) ?? .ignored
-            }
+            })
             isRegistered = true
         }
     }
@@ -38,7 +42,16 @@ final class RegistryEventRouter {
         }
     }
 
+    func handleInterruption() {
+        generation &+= 1
+        onInterruption?()
+        for matcher in stack {
+            matcher.interrupt()
+        }
+    }
+
     func handle(_ event: NSEvent) -> ShortcutMatchResult {
+        let deliveryGeneration = generation
         var consumeFromAdvance = false
         var didAdvance = false
         var advanced: ActionRef?
@@ -55,7 +68,9 @@ final class RegistryEventRouter {
                     advanced = outcome.action
                 }
             case .fired:
-                resetOthers(winner: matcher)
+                if deliveryGeneration == generation {
+                    resetOthers(winner: matcher)
+                }
                 emitDebug(event) {
                     guard let action = outcome.action else { return .noMatch }
                     return outcome.repeatSuppressed
@@ -64,7 +79,9 @@ final class RegistryEventRouter {
                 }
                 return .fired
             case let .continuousFired(magnitude):
-                resetOthers(winner: matcher)
+                if deliveryGeneration == generation {
+                    resetOthers(winner: matcher)
+                }
                 return .continuousFired(magnitude: magnitude)
             }
         }

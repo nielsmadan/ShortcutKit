@@ -15,6 +15,7 @@ VS Code–style keybindings for native macOS apps. Higher-level shortcut managem
 | `ShortcutKit` | Action registry, context activation, dispatch + notify, persistence, conflict detection. |
 | `ShortcutKitUI` | Auto-generated settings view, legend, discoverability HUD. |
 | `ShortcutKitGlobal` | System-wide (global) hotkeys integrated with the registry. |
+| `ShortcutKitCommands` | Optional searchable command palette, SwiftUI sheet, and floating panel. |
 
 ## Installation
 
@@ -35,13 +36,18 @@ Per-target imports:
         .product(name: "ShortcutKit",       package: "ShortcutKit"),
         .product(name: "ShortcutKitUI",     package: "ShortcutKit"),
         .product(name: "ShortcutKitGlobal", package: "ShortcutKit"),
+        .product(name: "ShortcutKitCommands", package: "ShortcutKit"),
     ]
 )
 ```
 
+## Command palette
+
+Add the optional `ShortcutKitCommands` product to present registry actions and custom commands through `commandPalette(isPresented:palette:onDismiss:)` or a retained `CommandPalettePanel`. Keep the palette at app/model lifetime and local contexts active beneath the sheet. The app chooses its trigger; the example uses Command-K. See the [Commands getting started guide](Sources/ShortcutKitCommands/ShortcutKitCommands.docc/CommandsGettingStarted.md) and [example validation notes](Example/README.md).
+
 ## Status
 
-All three products — `ShortcutKit` (Core), `ShortcutKitUI`, and `ShortcutKitGlobal` — are implemented and tested. The public API is stabilizing toward 1.0; the `shortcutkit.dev` docs site is still to come.
+All four products — `ShortcutKit` (Core), `ShortcutKitUI`, `ShortcutKitGlobal`, and `ShortcutKitCommands` — are implemented in this checkout. Commands is unreleased; the installation version above does not include it. The public API is stabilizing toward 1.0; the `shortcutkit.dev` docs site is still to come.
 
 See [`docs/ROADMAP.md`](docs/ROADMAP.md) for the forward-looking backlog and [`docs/architecture.md`](docs/architecture.md) for package boundaries and invariants.
 

@@ -10,6 +10,7 @@
 		197EB25B2FB8ACD5000CE6C9 /* ShortcutKit in Frameworks */ = {isa = PBXBuildFile; productRef = 197EB25A2FB8ACD5000CE6C9 /* ShortcutKit */; };
 		197EB25D2FB8ACD5000CE6C9 /* ShortcutKitGlobal in Frameworks */ = {isa = PBXBuildFile; productRef = 197EB25C2FB8ACD5000CE6C9 /* ShortcutKitGlobal */; };
 		197EB25F2FB8ACD5000CE6C9 /* ShortcutKitUI in Frameworks */ = {isa = PBXBuildFile; productRef = 197EB25E2FB8ACD5000CE6C9 /* ShortcutKitUI */; };
+		A80000000000000000000001 /* ShortcutKitCommands in Frameworks */ = {isa = PBXBuildFile; productRef = A80000000000000000000002 /* ShortcutKitCommands */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -33,6 +34,7 @@
 				197EB25D2FB8ACD5000CE6C9 /* ShortcutKitGlobal in Frameworks */,
 				197EB25B2FB8ACD5000CE6C9 /* ShortcutKit in Frameworks */,
 				197EB25F2FB8ACD5000CE6C9 /* ShortcutKitUI in Frameworks */,
+				A80000000000000000000001 /* ShortcutKitCommands in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -83,6 +85,7 @@
 				197EB25A2FB8ACD5000CE6C9 /* ShortcutKit */,
 				197EB25C2FB8ACD5000CE6C9 /* ShortcutKitGlobal */,
 				197EB25E2FB8ACD5000CE6C9 /* ShortcutKitUI */,
+				A80000000000000000000002 /* ShortcutKitCommands */,
 			);
 			productName = ShortcutKitExample;
 			productReference = 197EB2422FB8AAA9000CE6C9 /* ShortcutKitExample.app */;
@@ -372,6 +375,10 @@
 		197EB25E2FB8ACD5000CE6C9 /* ShortcutKitUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ShortcutKitUI;
+		};
+		A80000000000000000000002 /* ShortcutKitCommands */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ShortcutKitCommands;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

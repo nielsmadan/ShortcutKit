@@ -15,6 +15,8 @@ public struct KeyBindings: Sendable, Equatable {
         public let description: LocalizedStringResource?
         public let kind: Shortcut.Kind
         public let effectiveShortcuts: [Shortcut]
+        public let includeInPalette: Bool
+        public let searchKeywords: [LocalizedStringResource]
         public let isCustomized: Bool
         /// Conflicts involving this entry.
         ///
@@ -32,7 +34,9 @@ public struct KeyBindings: Sendable, Equatable {
             displayName: LocalizedStringResource,
             description: LocalizedStringResource? = nil,
             kind: Shortcut.Kind, effectiveShortcuts: [Shortcut],
-            isCustomized: Bool, conflicts: [Conflict]
+            isCustomized: Bool, conflicts: [Conflict],
+            includeInPalette: Bool = true,
+            searchKeywords: [LocalizedStringResource] = []
         ) {
             self.contextID = contextID
             self.actionID = actionID
@@ -42,6 +46,8 @@ public struct KeyBindings: Sendable, Equatable {
             self.effectiveShortcuts = effectiveShortcuts
             self.isCustomized = isCustomized
             self.conflicts = conflicts
+            self.includeInPalette = includeInPalette
+            self.searchKeywords = searchKeywords
         }
     }
 

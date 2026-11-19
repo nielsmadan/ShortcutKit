@@ -30,6 +30,7 @@ available from a single `import ShortcutKit`.
 
 To render a settings screen, legend, or discoverability HUD, add **ShortcutKitUI**.
 For system-wide hotkeys, add **ShortcutKitGlobal**.
+For a searchable sheet or floating command palette, add **ShortcutKitCommands**.
 
 ## Topics
 
@@ -43,6 +44,7 @@ For system-wide hotkeys, add **ShortcutKitGlobal**.
 - <doc:Persistence-and-Migrations>
 - <doc:Conflicts>
 - <doc:Debugging>
+- <doc:Commands>
 
 ### Declaring Actions
 
@@ -89,6 +91,11 @@ For system-wide hotkeys, add **ShortcutKitGlobal**.
 ### Rendering Data
 
 - ``KeyBindings``
+
+### Commands
+
+- ``Command``
+- ``CommandList``
 
 ### Global Activation Seam
 

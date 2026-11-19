@@ -63,4 +63,44 @@ import Testing
         coalescer.__flush()
         #expect(values == [0.1, 0.5])
     }
+
+    @Test("cancellation drops pending work")
+    func cancelsPending() {
+        let coalescer = ContinuousCoalescer()
+        var values: [Double] = []
+        coalescer.accumulate(contextID: "v", actionID: "a", magnitude: 1) { values.append($0) }
+        coalescer.cancelPending()
+        coalescer.__flush()
+        #expect(values.isEmpty)
+    }
+
+    @Test("cancellation invalidates every nested snapshot and preserves fresh work", arguments: [false, true])
+    func cancelsInFlight(nested: Bool) {
+        let coalescer = ContinuousCoalescer()
+        var values: [Double] = []
+        let cancel = {
+            coalescer.cancelPending()
+            coalescer.accumulate(contextID: "v", actionID: "fresh", magnitude: 3) { values.append($0) }
+        }
+        for id in ["a", "b", "c"] {
+            coalescer.accumulate(contextID: "v", actionID: id, magnitude: 1) { value in
+                values.append(value)
+                if nested {
+                    for nestedID in ["d", "e"] {
+                        coalescer.accumulate(contextID: "v", actionID: nestedID, magnitude: 2) { value in
+                            values.append(value)
+                            cancel()
+                        }
+                    }
+                    coalescer.__flush()
+                } else {
+                    cancel()
+                }
+            }
+        }
+        coalescer.__flush()
+        #expect(values == (nested ? [1, 2] : [1]))
+        coalescer.__flush()
+        #expect(values == (nested ? [1, 2, 3] : [1, 3]))
+    }
 }

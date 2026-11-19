@@ -10,6 +10,7 @@ final class RunLoopLocalEventMonitor {
     private let mode: RunLoop.Mode
     private let handler: (NSEvent) -> NSEvent?
     private var observer: CFRunLoopObserver?
+    private var isDraining = false
 
     init(
         matching mask: NSEvent.EventTypeMask,
@@ -50,14 +51,25 @@ final class RunLoopLocalEventMonitor {
     }
 
     private func drain() {
-        while let event = NSApp.nextEvent(
-            matching: mask,
-            until: nil,
-            inMode: mode,
-            dequeue: true
-        ) {
+        drain(nextEvent: {
+            NSApp.nextEvent(matching: mask, until: nil, inMode: mode, dequeue: true)
+        }, repost: { event in
+            NSApp.postEvent(event, atStart: true)
+        })
+    }
+
+    func drain(nextEvent: () -> NSEvent?, repost: (NSEvent) -> Void) {
+        guard !isDraining else { return }
+        isDraining = true
+        var pending: [NSEvent] = []
+        defer {
+            // Requeue only after draining so unhandled events cannot be read twice.
+            pending.reversed().forEach(repost)
+            isDraining = false
+        }
+        while let event = nextEvent() {
             if let passthrough = handler(event) {
-                NSApp.postEvent(passthrough, atStart: false)
+                pending.append(passthrough)
             }
         }
     }

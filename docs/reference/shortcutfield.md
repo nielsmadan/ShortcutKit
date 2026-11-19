@@ -1,8 +1,9 @@
 # ShortcutField behaviour
 
 How our recorder/matching dependency actually behaves. Anchored to
-**ShortcutField 2.4.0** (`0d4ebe1`); checked out as a sibling at
-`../ShortcutField`.
+**ShortcutField 2.5.0** (`c6ce024`); verified against the resolved checkout at
+`.build/checkouts/ShortcutField` on 2026-11-14. Older sections retain their original
+verification dates and revisions.
 
 Every claim says how it was established. **Verified** = we read the source or ran
 it, with the date and version. **Documented** = upstream says so. When the
@@ -14,6 +15,7 @@ they changed.
 - [Matching is by physical key code](#matching-is-by-physical-key-code)
 - [Display resolves against the current layout](#display-resolves-against-the-current-layout)
 - [Event delivery](#event-delivery)
+- [Window ownership and interruption (2.5.0)](#window-ownership-and-interruption-250)
 - [The text-input focus gate (2.4.0)](#the-text-input-focus-gate-240)
 - [Internal seams we rely on](#internal-seams-we-rely-on)
 - [Beep suppression](#beep-suppression)
@@ -56,16 +58,69 @@ suppressed. Non-Latin layouts fall back to an ASCII-capable layout — that is w
 `ShortcutEventDispatcher` installs a single app-wide
 `NSEvent.addLocalMonitorForEvents`, lazily on first registration and torn down
 when the last handler unregisters. Handlers are called **newest-first, all of
-them** — the ordering is a guarantee, not early termination, so prefix-sharing
-matchers advance in parallel.
+them** during uninterrupted delivery, so prefix-sharing matchers advance in
+parallel. In 2.5.0, an ownership change during a handler invalidates that delivery
+pass and stops the remaining handlers; starting recording also stops fanout.
 
-*Verified 2026-08-25 against 2.4.0.*
+*Verified 2026-08-25 against 2.4.0; fanout exception verified 2026-11-14
+against 2.5.0 (`c6ce024`), `Matching/ShortcutEventDispatcher.swift`.*
 
 **Consequence:** it *does* see OS-level shortcuts like ⌘Space. A
 first-principles guess got this wrong once.
 
 `ShortcutRecordingState.isAnyRecording` is a global gate at the top of
 `handleEvent` — while any recorder is active, no matcher sees events.
+
+## Window ownership and interruption (2.5.0)
+
+`ShortcutEventDispatcher.acquireKeyboardOwnership(for:)` suppresses all local
+shortcut kinds for events belonging to that exact window, returning the event to
+AppKit so native responder input continues. Ownership does not extend to sheets
+or child windows: acquire a token for the actual attached window. The Commands
+search coordinator follows its field's `window`, releasing the previous token
+when the field moves, including into a sheet.
+
+Retain `ShortcutKeyboardOwnership` for the presentation lifetime. Tokens hold the
+window weakly and may overlap; delivery resumes only after the last token is
+released. `release()` is idempotent. Release explicitly before hiding a reusable
+window; token deinitialization also releases, scheduling cleanup on the main actor
+when necessary. Releasing after the window deallocates sends no interruption.
+
+The `register(id:onInterruption:handler:)` callback runs synchronously for every
+active registration when an unowned window first becomes owned, the last token
+for a live window releases, or event delivery changes windows (including to/from
+windowless events). Acquiring an additional token invalidates in-flight delivery
+without repeating the ownership-boundary callback. Reentrant ownership changes
+do not recursively notify consumers. Custom consumers must interrupt their
+matchers and cancel queued work in this callback; the older registration overload
+has an empty callback. Upstream `.onShortcut` wires matcher interruption itself.
+
+`ShortcutMatcher.handle(_:)` also detects event-window changes directly.
+`interrupt()` cancels pending sequences, timeouts, and continuous throttling while
+retaining claimed gesture-tail and scroll-momentum suppression until the burst
+ends. `reset()` additionally discards that suppression and window history; use
+`interrupt()` at ownership boundaries to avoid firing again in the same gesture.
+
+ShortcutKit's `RegistryEventRouter` interrupts its matchers and invokes the
+registry's `ContinuousCoalescer.cancelPending()`. Cancellation clears queued
+magnitudes and invalidates the remainder of an already-flushing batch. It emits
+no synthetic zero-magnitude callback. Native recorders, independently installed
+local monitors, and ShortcutKitGlobal's Carbon hotkeys remain independent of this
+local dispatcher ownership gate.
+
+The Commands search control uses its own native field editor to check
+`hasMarkedText()` before decoding keyboard commands in both `keyDown(with:)` and
+`performKeyEquivalent(with:)`. This keeps Return with AppKit during composition;
+the always-false control delegate method alone cannot establish that forwarding.
+Synthetic marked-text tests cover this connection; real IME candidate acceptance
+still requires interactive verification.
+
+*Verified 2026-11-14 against 2.5.0 (`c6ce024`):
+`Matching/ShortcutEventDispatcher.swift`, `Matching/ShortcutKeyboardOwnership.swift`,
+`Matching/ShortcutMatcher.swift`, `Matching/SequenceMatcher.swift`,
+`Matching/ContinuousMatcher.swift`, and `OnShortcutModifier.swift`; integration
+checked in ShortcutKit's `RegistryEventRouter`, `ContinuousCoalescer`, and
+`CommandSearchField`.*
 
 ## The text-input focus gate (2.4.0)
 

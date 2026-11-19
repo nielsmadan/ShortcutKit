@@ -1,9 +1,11 @@
 import ShortcutKit
+import ShortcutKitCommands
 import SwiftUI
 
 @main
 struct ShortcutKitExampleApp: App {
     @Environment(\.openWindow) private var openWindow
+    @ObservedObject private var paletteModel = PaletteWiring.shared
     @ObservedObject private var appModel = ContextWiring.app
 
     init() {
@@ -17,6 +19,8 @@ struct ShortcutKitExampleApp: App {
         .defaultSize(width: 1200, height: 760)
         .commands {
             CommandMenu("Actions") {
+                Button("Command Palette…") { ContextWiring.app.context.dispatch(.openCommandPalette) }
+                    .shortcut(.openCommandPalette, in: ContextWiring.app.context)
                 Button("Toggle Legend") { ContextWiring.app.context.dispatch(.toggleLegend) }
                     .shortcut(.toggleLegend, in: ContextWiring.app.context)
                 Button("Show Inspector") { ContextWiring.app.context.dispatch(.openInspector) }
@@ -25,6 +29,13 @@ struct ShortcutKitExampleApp: App {
                     .shortcut(.newProject, in: ContextWiring.app.context)
                 Button("Fire Confetti") { ContextWiring.app.context.dispatch(.fireConfetti) }
                     .shortcut(.fireConfetti, in: ContextWiring.app.context)
+            }
+            CommandMenu("Palette Demo") {
+                Button("Open Floating Panel") { paletteModel.panel.show() }
+                Button("Refresh Tips") { paletteModel.refreshTips() }
+                Toggle("Duplicate App Activation", isOn: $paletteModel.duplicateActivation)
+                Button("Select Context") { ContextWiring.canvas.activeMode = .select }
+                Button("Fill Context") { ContextWiring.canvas.activeMode = .fill }
             }
             CommandMenu("Debug") {
                 Button("Shortcut Debug…") { openWindow(id: "shortcut-debug") }
@@ -56,7 +67,7 @@ private struct RootBridge: View {
                 openWindow(id: "inspector")
             }
             .onChange(of: appModel.openSettingsSignal) { _, _ in
-                try? openSettings()
+                openSettings()
             }
     }
 }

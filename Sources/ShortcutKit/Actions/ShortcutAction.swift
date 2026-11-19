@@ -17,6 +17,8 @@ public struct ShortcutActionDefinition: Sendable {
     public let description: LocalizedStringResource?
     public let kind: Shortcut.Kind
     public let defaultShortcuts: [Shortcut]
+    public let includeInPalette: Bool
+    public let searchKeywords: [LocalizedStringResource]
     public let allowsKeyRepeat: Bool
 
     /// Creates a definition, inferring `kind` from the first default or using
@@ -34,7 +36,9 @@ public struct ShortcutActionDefinition: Sendable {
         _ displayName: LocalizedStringResource,
         description: LocalizedStringResource? = nil,
         defaults: [Shortcut] = [],
-        allowsKeyRepeat: Bool = true
+        allowsKeyRepeat: Bool = true,
+        includeInPalette: Bool = true,
+        searchKeywords: [LocalizedStringResource] = []
     ) {
         let inferredKind = defaults.first?.kind ?? .discrete
         precondition(
@@ -46,6 +50,8 @@ public struct ShortcutActionDefinition: Sendable {
         kind = inferredKind
         defaultShortcuts = defaults
         self.allowsKeyRepeat = allowsKeyRepeat
+        self.includeInPalette = includeInPalette
+        self.searchKeywords = searchKeywords
     }
 
     /// Explicit `kind` for actions with no default shortcut.
@@ -53,13 +59,17 @@ public struct ShortcutActionDefinition: Sendable {
         _ displayName: LocalizedStringResource,
         description: LocalizedStringResource? = nil,
         kind: Shortcut.Kind,
-        allowsKeyRepeat: Bool = true
+        allowsKeyRepeat: Bool = true,
+        includeInPalette: Bool = true,
+        searchKeywords: [LocalizedStringResource] = []
     ) {
         self.displayName = displayName
         self.description = description
         self.kind = kind
         defaultShortcuts = []
         self.allowsKeyRepeat = allowsKeyRepeat
+        self.includeInPalette = includeInPalette
+        self.searchKeywords = searchKeywords
     }
 
     /// Convenience for the common case of a single default shortcut.
@@ -67,13 +77,17 @@ public struct ShortcutActionDefinition: Sendable {
         _ displayName: LocalizedStringResource,
         _ defaultShortcut: Shortcut,
         description: LocalizedStringResource? = nil,
-        allowsKeyRepeat: Bool = true
+        allowsKeyRepeat: Bool = true,
+        includeInPalette: Bool = true,
+        searchKeywords: [LocalizedStringResource] = []
     ) {
         self.init(
             displayName,
             description: description,
             defaults: [defaultShortcut],
-            allowsKeyRepeat: allowsKeyRepeat
+            allowsKeyRepeat: allowsKeyRepeat,
+            includeInPalette: includeInPalette,
+            searchKeywords: searchKeywords
         )
     }
 }

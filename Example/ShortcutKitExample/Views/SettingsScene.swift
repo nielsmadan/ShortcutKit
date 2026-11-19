@@ -432,7 +432,7 @@ private struct DiagnosticsView: View {
                                 status = registry.reload() ? "reloaded ✓" : "reload failed"
                             }
                             Button("Clear stored overrides") {
-                                try? UserDefaultsStore().clear()
+                                UserDefaultsStore().clear()
                                 _ = registry.reload()
                                 status = "cleared"
                             }

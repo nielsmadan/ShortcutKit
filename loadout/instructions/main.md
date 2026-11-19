@@ -4,10 +4,11 @@ This is the single source of truth for agentic coding instructions. Coding agent
 
 ## Project Structure & Module Organization
 
-`ShortcutKit` is a Swift Package for macOS providing higher-level shortcut management, built on top of [ShortcutField](https://github.com/nielsmadan/ShortcutField). Three library products live under `Sources/`:
+`ShortcutKit` is a Swift Package for macOS providing higher-level shortcut management, built on top of [ShortcutField](https://github.com/nielsmadan/ShortcutField). Four library products live under `Sources/`:
 
 - **`Sources/ShortcutKit/` (Core)** — Action registry, context activation, dispatch + notify, persistence with append-only migrations, conflict detection, lookup API (`shortcuts(for:)`, `displayStrings(for:)`, `isCustomized(_:)`, `shortcutsChanges(for:)`), menu helpers. Re-exports ShortcutField's `Shortcut` and related types via `@_exported import`.
 - **`Sources/ShortcutKitUI/`** — Auto-generated settings view (`KeyBindingsView`), legend (`KeyBindingsLegendView`), and discoverability HUD (`ShortcutHintHUD`).
+- **`Sources/ShortcutKitCommands/`** — Optional command aggregation/providers, SwiftUI sheet, and floating panel, backed by Core command values.
 - **`Sources/ShortcutKitGlobal/`** — System-wide hotkeys via Carbon `RegisterEventHotKey`; no external dependency on `KeyboardShortcuts`.
 
 Tests mirror the source layout under `Tests/`. Each target has its own DocC catalog (`Sources/<Target>/<Target>.docc/`).
@@ -97,7 +98,7 @@ Don't use the squash-commits skill's default `git merge --squash <tip> && git co
 
 ## Phase status & phase-aware work
 
-The original package plan used four sequential phases. The three library products are implemented and tested; the public API is stabilizing toward 1.0.
+The original package plan used four sequential phases. The three library products in that original plan are implemented and tested; the public API is stabilizing toward 1.0. ShortcutKitCommands was subsequently added as a fourth library product. Its automated checks pass; native GUI acceptance remains outstanding (including real IME, VoiceOver, external-app focus, Spaces/full-screen, and macOS 13).
 
 | Phase | Target | Status |
 |---|---|---|

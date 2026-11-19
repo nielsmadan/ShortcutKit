@@ -3,6 +3,7 @@ import Combine
 import ShortcutKit
 
 enum AppAction: String, ShortcutAction {
+    case openCommandPalette
     case toggleLegend
     case closeWindow
     case openSettings
@@ -14,16 +15,17 @@ enum AppAction: String, ShortcutAction {
 
     var definition: ShortcutActionDefinition {
         switch self {
-        case .toggleLegend: .init("Toggle Legend", Shortcut("cmd+shift+l"))
+        case .openCommandPalette: .init("Command Palette…", Shortcut("cmd+k"), includeInPalette: false)
+        case .toggleLegend: .init("Toggle Legend", Shortcut("cmd+opt+l"))
         case .closeWindow: .init("Close Window", Shortcut("cmd+w"))
         case .openSettings: .init("Settings…", Shortcut("cmd+comma"))
-        case .fireConfetti: .init("Fire Confetti", Shortcut("cmd+shift+f"))
+        case .fireConfetti: .init("Fire Confetti", Shortcut("cmd+opt+f"))
         case .openInspector: .init("Show Inspector", Shortcut("cmd+i"))
         case .newProject: .init("New Project…", Shortcut("cmd+n"))
         case .openShortcutCheatsheet:
-            .init("Open Full Keyboard Shortcut Reference Cheatsheet", Shortcut("cmd+k cmd+r"))
+            .init("Open Full Keyboard Shortcut Reference Cheatsheet", Shortcut("cmd+opt+k cmd+r"))
         case .toggleDiagnosticsOverlay:
-            .init("Toggle Diagnostics Overlay Showing Frame Timings and Layout Bounds", Shortcut("cmd+k cmd+d"))
+            .init("Toggle Diagnostics Overlay Showing Frame Timings and Layout Bounds", Shortcut("cmd+opt+k cmd+d"))
         }
     }
 }
@@ -44,6 +46,7 @@ final class AppContextModel: ObservableObject {
 
     func handle(_ action: AppAction, _: ShortcutDispatch) {
         switch action {
+        case .openCommandPalette: break
         case .toggleLegend: legendVisible.toggle()
         case .closeWindow: NSApp.keyWindow?.close()
         case .openSettings: openSettingsSignal += 1

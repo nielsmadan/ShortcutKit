@@ -56,18 +56,18 @@ lint-fix *files:
 format *files:
     @swiftformat {{ if files == "" { "." } else { files } }}
 
-# Build DocC docs for all three libraries and fail on any diagnostic (e.g. unresolved
+# Build DocC docs for all four libraries and fail on any diagnostic (e.g. unresolved
 # symbol links). `xcodebuild docbuild` exits 0 even on warnings, so inspect the
 # diagnostics file each module writes. Dependency modules build too; only ours are gated.
 build-docs:
     #!/usr/bin/env bash
     set -euo pipefail
     rm -rf .build/docc
-    for scheme in ShortcutKit ShortcutKitUI ShortcutKitGlobal; do
+    for scheme in ShortcutKit ShortcutKitUI ShortcutKitGlobal ShortcutKitCommands; do
         xcodebuild docbuild -scheme "$scheme" -destination 'platform=macOS' -derivedDataPath .build/docc
     done
     total=0
-    for scheme in ShortcutKit ShortcutKitUI ShortcutKitGlobal; do
+    for scheme in ShortcutKit ShortcutKitUI ShortcutKitGlobal ShortcutKitCommands; do
         diag=$(find .build/docc -name "$scheme-diagnostics.json" | head -1)
         if [ -z "$diag" ]; then
             echo "error: no DocC diagnostics file for $scheme — docc did not run" >&2

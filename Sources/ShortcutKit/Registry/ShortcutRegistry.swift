@@ -35,6 +35,10 @@ public final class ShortcutRegistry: ObservableObject, RegistryOverrideSource {
 
     @Published public private(set) var conflicts: [Conflict] = []
     @Published public private(set) var keyBindings: KeyBindings = .init()
+    package var commandChanges: AnyPublisher<Void, Never> {
+        commandChangeSubject.eraseToAnyPublisher()
+    }
+
     public let actionFired: AnyPublisher<ActionFiredEvent, Never>
     /// Emits after each registry-initiated store write succeeds or fails.
     public let saveResults: AnyPublisher<ShortcutSaveResult, Never>
@@ -102,6 +106,7 @@ public final class ShortcutRegistry: ObservableObject, RegistryOverrideSource {
         category: "registry"
     )
 
+    private let commandChangeSubject = PassthroughSubject<Void, Never>()
     private let actionFiredSubject = PassthroughSubject<ActionFiredEvent, Never>()
     private let debugEventSubject = PassthroughSubject<ShortcutDebugEvent, Never>()
     private let saveResultSubject = PassthroughSubject<ShortcutSaveResult, Never>()
@@ -152,6 +157,7 @@ public final class ShortcutRegistry: ObservableObject, RegistryOverrideSource {
         actionFired = actionFiredSubject.eraseToAnyPublisher()
         debugEvents = debugEventSubject.eraseToAnyPublisher()
         saveResults = saveResultSubject.eraseToAnyPublisher()
+        router.onInterruption = { [weak coalescer] in coalescer?.cancelPending() }
 
         // Overrides can introduce multi-step bindings after initialization.
         ShortcutTracking.installBeepSuppression()
@@ -407,11 +413,13 @@ public final class ShortcutRegistry: ObservableObject, RegistryOverrideSource {
         let matcher = context.__buildMatcher(coalescer: coalescer, activationID: activationID)
         activeMatchers[activationID] = matcher
         router.push(matcher)
+        commandChangeSubject.send()
     }
 
     func deactivateContext(activationID: UUID) {
         activeMatchers[activationID] = nil
         router.remove(activationID: activationID)
+        commandChangeSubject.send()
     }
 
     // MARK: - Assertion seam
@@ -463,6 +471,7 @@ public final class ShortcutRegistry: ObservableObject, RegistryOverrideSource {
             ))
         }
         keyBindings = .init(groups: groups)
+        commandChangeSubject.send()
     }
 
     /// Bindings for active local contexts and every global context.

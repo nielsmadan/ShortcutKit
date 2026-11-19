@@ -2,13 +2,19 @@
 
 All notable changes to ShortcutKit are documented here.
 
-Entries are prefixed `[Core]`, `[UI]`, or `[Global]` so adopters can scan what affects them. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Entries are prefixed `[Core]`, `[UI]`, `[Global]`, or `[Commands]` so adopters can scan what affects them. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 The `0.x` line is pre-release: the public API is stabilizing toward 1.0 and may change between minor versions.
 
 ## [Unreleased]
 
+### Fixed
+- **[Global]** Prevent an infinite event loop when an unhandled key is typed while a menu is tracking.
+- **[Commands]** Preserve text entered before the palette's deferred search-focus task completes.
+
 ### Added
+- **[Commands]** Optional fourth product `ShortcutKitCommands`: synchronous custom sources/providers, searchable registry actions, independent SwiftUI sheets and floating panels.
+- **[Core]** Immutable `Command` / `CommandList` data and fuzzy filtering; `includeInPalette` and localized `searchKeywords` action/key-binding metadata.
 - **[UI]** `HintHUDOptions.presentation` adds view-, window-, and screen-hosted hints. `ShortcutHintPresenter` coordinates one policy/timing stream across multiple windows and can keep a nonactivating hint panel above sheets.
 - **[Core]** Debug surface for answering "why didn't my shortcut fire": `ShortcutRegistry.debugEvents` publishes a per-keystroke `ShortcutDebugEvent` (dispatched with stack depth / chord advanced / key-repeat suppressed / no match), and `activationSnapshot` exposes the live activation stack in router order with duplicates preserved — unlike `activeBindings()`, which collapses both. Gated by `isDebugRecording` (default `false`); while off the event path costs one optional test per keystroke. Nothing is stored. See <doc:Debugging>.
 - **[UI]** `LegendStyle.embedded` renders legend content without padding, scrolling, or a background so host apps can supply their own container.
@@ -24,6 +30,7 @@ The `0.x` line is pre-release: the public API is stabilizing toward 1.0 and may 
 - **[UI]** The legend folds an action's `description` into its hover tooltip ("Name — description"), in both the column and compact layouts — detail on demand, no visual change to the row itself.
 
 ### Changed
+- **[Core/Commands]** Requires ShortcutField 2.5.0 for window-scoped keyboard ownership and interruption of pending local shortcut work during palette presentation.
 - **[UI]** The legend's shortcut column now renders in `Menlo` — a slashed zero and a tailed `l` keep `0`/`O` and `l`/`I` apart — and the shortcut is the emphasized half of each row (the label renders quieter), reversing the previous weighting.
 - **[UI]** The legend is now explicitly fixed-size and does not scale with Dynamic Type. Its columns are measured with the same `NSFont` they render, and a scaled render against an unscaled measurement mis-fires the truncation tooltips; use `LegendSize` (or `LegendFont.size`) to resize it.
 - **[Core] Breaking:** `HintPolicy` moved from `ShortcutKitUI` to `ShortcutKit` (re-exported, so `import ShortcutKitUI` still sees it) — it's now a persisted preference value, not just a HUD parameter.

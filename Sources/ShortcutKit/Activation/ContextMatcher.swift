@@ -20,6 +20,7 @@ struct ContextMatchOutcome {
     var activationID: UUID? { get }
     func handle(_ event: NSEvent) -> ContextMatchOutcome
     func reset()
+    func interrupt()
     func rebuild()
 }
 
@@ -105,6 +106,12 @@ final class ContextMatcher<Action: ShortcutAction>: ContextMatching {
 
     private func ref(_ action: Action) -> ActionRef {
         ActionRef(contextID: contextID, actionID: action.rawValue)
+    }
+
+    func interrupt() {
+        for (_, matcher) in perAction {
+            matcher.interrupt()
+        }
     }
 
     func reset() {

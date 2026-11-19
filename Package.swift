@@ -11,9 +11,10 @@ let package = Package(
         .library(name: "ShortcutKit", targets: ["ShortcutKit"]),
         .library(name: "ShortcutKitUI", targets: ["ShortcutKitUI"]),
         .library(name: "ShortcutKitGlobal", targets: ["ShortcutKitGlobal"]),
+        .library(name: "ShortcutKitCommands", targets: ["ShortcutKitCommands"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/nielsmadan/ShortcutField", from: "2.4.0"),
+        .package(url: "https://github.com/nielsmadan/ShortcutField", from: "2.5.0"),
         .package(url: "https://github.com/LebJe/TOMLKit", from: "0.6.0"),
         .package(url: "https://github.com/akira-toriyama/swift-toml-edit", exact: "3.0.1"),
         // Enables `swift package generate-documentation`; not linked into the libraries.
@@ -40,6 +41,18 @@ let package = Package(
             name: "ShortcutKitGlobal",
             dependencies: ["ShortcutKit"],
             linkerSettings: [.linkedFramework("Carbon")]
+        ),
+        .target(
+            name: "ShortcutKitCommands",
+            dependencies: [
+                "ShortcutKit",
+                .product(name: "ShortcutField", package: "ShortcutField"),
+            ],
+            resources: [.process("Resources")]
+        ),
+        .testTarget(
+            name: "ShortcutKitCommandsTests",
+            dependencies: ["ShortcutKitCommands", "ShortcutKit"]
         ),
         .testTarget(
             name: "ShortcutKitTests",

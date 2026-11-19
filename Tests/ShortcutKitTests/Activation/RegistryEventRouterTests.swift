@@ -7,11 +7,12 @@ import Testing
 @MainActor
 final class FakeContextMatcher: ContextMatching {
     let contextID: String
-    let activationID: UUID? = nil
+    let activationID: UUID? = UUID()
     var handleResult: (NSEvent) -> ShortcutMatchResult
     /// Action reported alongside the result, for debug-event assertions.
     var reportedAction: ActionRef?
     private(set) var resetCount = 0
+    private(set) var interruptionCount = 0
     private(set) var rebuildCount = 0
 
     init(_ contextID: String,
@@ -27,6 +28,10 @@ final class FakeContextMatcher: ContextMatching {
             action: reportedAction ?? ActionRef(contextID: contextID, actionID: "act"),
             repeatSuppressed: false
         )
+    }
+
+    func interrupt() {
+        interruptionCount += 1
     }
 
     func reset() {
@@ -119,5 +124,25 @@ final class FakeContextMatcher: ContextMatching {
         #expect(router.handle(keyDown()) == .continuousFired(magnitude: 1.5))
         #expect(outer.resetCount == 1)
         #expect(inner.resetCount == 0)
+    }
+
+    @Test("reentrant interruption skips winner cleanup", arguments: [false, true])
+    func interruptedWinner(continuous: Bool) {
+        let router = RegistryEventRouter()
+        let outer = FakeContextMatcher("outer")
+        let inner = FakeContextMatcher("inner") { _ in
+            router.handleInterruption()
+            return continuous ? .continuousFired(magnitude: 1) : .fired
+        }
+        var cancelledBeforeMatchers = false
+        router.onInterruption = {
+            cancelledBeforeMatchers = outer.interruptionCount == 0 && inner.interruptionCount == 0
+        }
+        router.__setStackForTesting([outer, inner])
+        #expect(router.handle(keyDown()) == (continuous ? .continuousFired(magnitude: 1) : .fired))
+        #expect(cancelledBeforeMatchers)
+        #expect(outer.interruptionCount == 1)
+        #expect(inner.interruptionCount == 1)
+        #expect(outer.resetCount == 0)
     }
 }

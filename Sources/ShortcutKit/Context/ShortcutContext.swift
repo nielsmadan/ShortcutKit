@@ -341,7 +341,9 @@ extension ShortcutContext: RegistryAttachable {
                 kind: action.definition.kind,
                 effectiveShortcuts: shortcuts(for: action),
                 isCustomized: isCustomized(action),
-                conflicts: conflictsForAction(action.rawValue)
+                conflicts: conflictsForAction(action.rawValue),
+                includeInPalette: action.definition.includeInPalette,
+                searchKeywords: action.definition.searchKeywords
             )
         }
     }

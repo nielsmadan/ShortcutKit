@@ -1,16 +1,20 @@
 import ShortcutKit
+import ShortcutKitCommands
 import ShortcutKitUI
 import SwiftUI
 
 @MainActor
 struct MainWindowView: View {
     private enum PlaygroundTab: String, CaseIterable, Identifiable {
-        case legend, hints
+        case legend, hints, commands
         var id: String {
             rawValue
         }
     }
 
+    @ObservedObject var paletteModel = PaletteWiring.shared
+    @State private var showingPalette = false
+    @State private var pendingWizard = false
     @ObservedObject var canvasModel = ContextWiring.canvas
     @ObservedObject var appModel = ContextWiring.app
     @ObservedObject var wizardModel = ContextWiring.wizard
@@ -33,6 +37,7 @@ struct MainWindowView: View {
         switch playgroundTab {
         case .legend: max(200, railColumnWidth * CGFloat(legendColumns) + 16)
         case .hints: 210
+        case .commands: 280
         }
     }
 
@@ -55,8 +60,24 @@ struct MainWindowView: View {
             }
         }
         .frame(minWidth: 800, minHeight: 600)
-        .activeShortcutContext(appModel.context, dispatch: appModel.handle)
+        .activeShortcutContext(appModel.context, dispatch: handleAppAction)
         .activeShortcutContext(canvasModel.sharedContext, dispatch: canvasModel.handleShared)
+        .background {
+            if paletteModel.duplicateActivation {
+                Color.clear
+                    .frame(width: 0, height: 0)
+                    .activeShortcutContext(appModel.context, dispatch: handleAppAction)
+            }
+        }
+        .commandPalette(isPresented: $showingPalette, palette: paletteModel.palette) {
+            if pendingWizard {
+                pendingWizard = false
+                wizardModel.start()
+            }
+        }
+        .toolbar {
+            Button("Commands…") { showingPalette = true }
+        }
         .sheet(isPresented: $wizardModel.visible) {
             NewProjectWizard()
                 .environmentObject(wizardModel)
@@ -91,6 +112,7 @@ struct MainWindowView: View {
             Picker("Playground", selection: $playgroundTab) {
                 Text("Legend").tag(PlaygroundTab.legend)
                 Text("Hints").tag(PlaygroundTab.hints)
+                Text("Commands").tag(PlaygroundTab.commands)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -100,6 +122,8 @@ struct MainWindowView: View {
             switch playgroundTab {
             case .legend:
                 legendPlayground
+            case .commands:
+                commandsPlayground
             case .hints:
                 HUDPlaygroundView(
                     model: ContextWiring.hudPlayground,
@@ -108,6 +132,39 @@ struct MainWindowView: View {
             }
         }
         .frame(minWidth: 190, idealWidth: idealRailWidth)
+    }
+
+    private func handleAppAction(_ action: AppAction, _ dispatch: ShortcutDispatch) {
+        switch action {
+        case .openCommandPalette:
+            showingPalette = true
+        case .newProject where showingPalette:
+            pendingWizard = true
+        default:
+            appModel.handle(action, dispatch)
+        }
+    }
+
+    private var commandsPlayground: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button("Open Palette Sheet (⌘K)") { showingPalette = true }
+            Button("Open Floating Panel") { paletteModel.panel.show() }
+            Text("Custom executions: \(paletteModel.customExecutionCount)")
+            Text(paletteModel.tipMessage)
+            Button("Refresh Tips (revision \(paletteModel.providerRevision))") { paletteModel.refreshTips() }
+            Toggle("Duplicate app activation", isOn: $paletteModel.duplicateActivation)
+            Text("Rotation: \(canvasModel.rotation, specifier: "%.0f")°")
+            Text("Chord executions: \(appModel.chordDemoSignal)")
+            Text(
+                "Run Rotate Right for one continuous tick. Run New Project… from the sheet to open the wizard after dismissal."
+            )
+            .font(.caption)
+            Text("Use the Palette Demo menu while a palette is open to refresh tips or switch the canvas context.")
+                .font(.caption)
+            Spacer()
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var legendPlayground: some View {

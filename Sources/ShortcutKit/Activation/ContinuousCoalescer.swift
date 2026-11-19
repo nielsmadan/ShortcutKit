@@ -10,6 +10,7 @@ final class ContinuousCoalescer {
         var dispatch: @MainActor (Double) -> Void
     }
 
+    private var generation: UInt64 = 0
     private var pending: [Key: Pending] = [:]
     /// Written once before use; `nonisolated(unsafe)` permits cleanup from `deinit`.
     private nonisolated(unsafe) var observer: CFRunLoopObserver?
@@ -41,11 +42,18 @@ final class ContinuousCoalescer {
         }
     }
 
+    func cancelPending() {
+        generation &+= 1
+        pending.removeAll(keepingCapacity: true)
+    }
+
     // swiftlint:disable identifier_name
     func __flush() {
+        let deliveryGeneration = generation
         let snapshot = pending
         pending.removeAll(keepingCapacity: true)
         for (_, item) in snapshot {
+            guard deliveryGeneration == generation else { break }
             item.dispatch(item.accumulatedMagnitude)
         }
     }

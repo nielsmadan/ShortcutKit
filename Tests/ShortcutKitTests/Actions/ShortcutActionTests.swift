@@ -1,3 +1,4 @@
+import Foundation
 @testable import ShortcutKit
 import Testing
 
@@ -40,5 +41,45 @@ import Testing
         )
         #expect(def.kind == .discrete)
         #expect(def.defaultShortcuts.count == 2)
+    }
+
+    @Test("all initializer forms retain localized metadata and action policy")
+    func paletteMetadataInitializers() {
+        let name = LocalizedStringResource("Localized action", locale: Locale(identifier: "de"))
+        let description = LocalizedStringResource("Localized description", locale: Locale(identifier: "fr"))
+        let keywords = [LocalizedStringResource("Keyword", locale: Locale(identifier: "es"))]
+        let shortcut = Shortcut("cmd+pinch-out @0.5")
+        let definitions = [
+            ShortcutActionDefinition(name, description: description, defaults: [shortcut],
+                                     allowsKeyRepeat: false, includeInPalette: false, searchKeywords: keywords),
+            ShortcutActionDefinition(name, description: description, kind: .continuous,
+                                     allowsKeyRepeat: false, includeInPalette: false, searchKeywords: keywords),
+            ShortcutActionDefinition(name, shortcut, description: description,
+                                     allowsKeyRepeat: false, includeInPalette: false, searchKeywords: keywords),
+        ]
+        for (index, definition) in definitions.enumerated() {
+            #expect(definition.displayName == name)
+            #expect(definition.description == description)
+            #expect(definition.kind == .continuous)
+            #expect(definition.defaultShortcuts == (index == 1 ? [] : [shortcut]))
+            #expect(definition.allowsKeyRepeat == false)
+            #expect(definition.includeInPalette == false)
+            #expect(definition.searchKeywords == keywords)
+        }
+    }
+
+    @Test("all initializer forms preserve default palette and repeat policies")
+    func paletteMetadataDefaults() {
+        let definitions = [
+            ShortcutActionDefinition("Action", defaults: ["cmd+s"]),
+            ShortcutActionDefinition("Action", kind: .continuous),
+            ShortcutActionDefinition("Action", "cmd+s"),
+        ]
+        for definition in definitions {
+            #expect(definition.includeInPalette)
+            #expect(definition.searchKeywords == [])
+            #expect(definition.allowsKeyRepeat)
+            #expect(definition.description == nil)
+        }
     }
 }
