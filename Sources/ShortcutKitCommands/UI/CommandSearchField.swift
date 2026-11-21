@@ -5,9 +5,10 @@ import SwiftUI
 @MainActor
 struct CommandSearchField: NSViewRepresentable {
     @ObservedObject var session: CommandPresentationSession
+    var focusChanged: (Bool) -> Void = { _ in }
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(session: session)
+        Coordinator(session: session, focusChanged: focusChanged)
     }
 
     func makeNSView(context: Context) -> PaletteSearchField {
@@ -34,6 +35,7 @@ struct CommandSearchField: NSViewRepresentable {
     }
 
     func updateNSView(_ field: PaletteSearchField, context: Context) {
+        context.coordinator.focusChanged = focusChanged
         context.coordinator.update(session: session, field: field)
         if field.stringValue != session.query, !((field.currentEditor() as? NSTextView)?.hasMarkedText() ?? false) {
             field.stringValue = session.query
@@ -51,6 +53,7 @@ struct CommandSearchField: NSViewRepresentable {
 
     @MainActor
     final class Coordinator: NSObject, NSSearchFieldDelegate {
+        var focusChanged: (Bool) -> Void
         private var session: CommandPresentationSession
         private var generation: UUID
         private weak var window: NSWindow?
@@ -58,8 +61,9 @@ struct CommandSearchField: NSViewRepresentable {
         private(set) var focusTask: Task<Void, Never>?
         private var isTornDown = false
 
-        init(session: CommandPresentationSession) {
+        init(session: CommandPresentationSession, focusChanged: @escaping (Bool) -> Void = { _ in }) {
             self.session = session
+            self.focusChanged = focusChanged
             generation = session.generation
         }
 
@@ -127,6 +131,14 @@ struct CommandSearchField: NSViewRepresentable {
             session.updateQuery(field.stringValue)
         }
 
+        func controlTextDidBeginEditing(_: Notification) {
+            focusChanged(true)
+        }
+
+        func controlTextDidEndEditing(_: Notification) {
+            focusChanged(false)
+        }
+
         func control(_: NSControl, textView _: NSTextView, doCommandBy _: Selector) -> Bool {
             false
         }
@@ -153,9 +165,13 @@ final class PaletteSearchField: NSSearchField {
 
     func installEditor() {
         cell = PaletteSearchCell(textCell: "")
+        (cell as? NSSearchFieldCell)?.searchButtonCell = nil
         isEditable = true
         isSelectable = true
-        isBezeled = true
+        isBezeled = false
+        drawsBackground = false
+        focusRingType = .none
+        font = .systemFont(ofSize: 16)
         (cell as? PaletteSearchCell)?.editor.handleCommand = { [weak self] event, marked in
             self?.commandHandler?(event, marked) ?? false
         }
