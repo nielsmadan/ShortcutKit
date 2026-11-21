@@ -24,7 +24,9 @@ just example      # from the repo root — builds and launches the app
 - **Global hotkeys** — `⌃⌥⌘K` activates the app and fires confetti; `⌃⌥⌘P`
   opens the nonactivating command panel via `CarbonGlobalActivator`.
 - **Command palette** — `⌘K` opens a sheet. The **Commands** rail shows custom
-  command results, query-aware tips, provider invalidation and continuous ticks.
+  command results, query-aware tips, provider invalidation and continuous ticks,
+  plus appearance controls (size, font, shortcut style, color overrides) applied
+  to both the sheet and the floating panel.
 - **Legend / Hints rail** — switch between the `KeyBindingsLegendView` playground
   and live HUD controls for view, window, and screen presentation. The main and
   Inspector windows share one `ShortcutHintPresenter`.
@@ -135,6 +137,9 @@ whether overrides are present with the results of this procedure.
     completes. With the sheet open, open **Palette Demo** through accessibility
     automation and type an unbound key; menu navigation and Escape should remain
     responsive. Repeat with ordinary mouse menu selection.
+12. Open the panel via **Palette Demo → Open Floating Panel**, type a query,
+    then change the size and a color override in the Commands rail. Verify the
+    visible panel restyles live without losing the query.
 
 ### Verification record
 

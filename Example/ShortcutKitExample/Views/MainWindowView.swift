@@ -75,6 +75,7 @@ struct MainWindowView: View {
                 wizardModel.start()
             }
         }
+        .commandPaletteAppearance(paletteModel.appearanceConfiguration.appearance)
         .toolbar {
             Button("Commands…") { showingPalette = true }
         }
@@ -146,25 +147,27 @@ struct MainWindowView: View {
     }
 
     private var commandsPlayground: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Button("Open Palette Sheet (⌘K)") { showingPalette = true }
-            Button("Open Floating Panel") { paletteModel.panel.show() }
-            Text("Custom executions: \(paletteModel.customExecutionCount)")
-            Text(paletteModel.tipMessage)
-            Button("Refresh Tips (revision \(paletteModel.providerRevision))") { paletteModel.refreshTips() }
-            Toggle("Duplicate app activation", isOn: $paletteModel.duplicateActivation)
-            Text("Rotation: \(canvasModel.rotation, specifier: "%.0f")°")
-            Text("Chord executions: \(appModel.chordDemoSignal)")
-            Text(
-                "Run Rotate Right for one continuous tick. Run New Project… from the sheet to open the wizard after dismissal."
-            )
-            .font(.caption)
-            Text("Use the Palette Demo menu while a palette is open to refresh tips or switch the canvas context.")
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Button("Open Palette Sheet (⌘K)") { showingPalette = true }
+                Button("Open Floating Panel") { paletteModel.panel.show() }
+                PaletteAppearanceControls(configuration: $paletteModel.appearanceConfiguration)
+                Text("Custom executions: \(paletteModel.customExecutionCount)")
+                Text(paletteModel.tipMessage)
+                Button("Refresh Tips (revision \(paletteModel.providerRevision))") { paletteModel.refreshTips() }
+                Toggle("Duplicate app activation", isOn: $paletteModel.duplicateActivation)
+                Text("Rotation: \(canvasModel.rotation, specifier: "%.0f")°")
+                Text("Chord executions: \(appModel.chordDemoSignal)")
+                Text(
+                    "Run Rotate Right for one continuous tick. Run New Project… from the sheet to open the wizard after dismissal."
+                )
                 .font(.caption)
-            Spacer()
+                Text("Use the Palette Demo menu while a palette is open to refresh tips or switch the canvas context.")
+                    .font(.caption)
+            }
+            .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var legendPlayground: some View {

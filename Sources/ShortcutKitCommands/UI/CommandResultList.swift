@@ -2,8 +2,22 @@ import AppKit
 import ShortcutKit
 import SwiftUI
 
+/// AppKit does not cache failed font lookups.
+struct CommandRowFonts {
+    let title: Font
+    let subtitle: Font
+    let shortcut: Font
+
+    init(appearance: CommandPaletteAppearance) {
+        title = Font(appearance.titleNSFont)
+        subtitle = Font(appearance.subtitleNSFont)
+        shortcut = Font(appearance.shortcutNSFont)
+    }
+}
+
 struct CommandResultList: View {
     @ObservedObject var session: CommandPresentationSession
+    @Environment(\.commandPaletteAppearance) private var appearance
 
     struct ScrollTarget: Equatable {
         let selectedID: Command.ID?
@@ -15,17 +29,20 @@ struct CommandResultList: View {
     }
 
     var body: some View {
+        let fonts = CommandRowFonts(appearance: appearance)
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(spacing: 2) {
+                LazyVStack(spacing: appearance.metrics.rowSpacing) {
                     ForEach(session.list.items, id: \.command.id) { item in
-                        CommandRowView(command: item.command, isSelected: item.command.id == session.selectedID) {
+                        CommandRowView(command: item.command, fonts: fonts,
+                                       isSelected: item.command.id == session.selectedID)
+                        {
                             session.execute(id: item.command.id)
                         }
                         .id(item.command.id)
                     }
                 }
-                .padding(8)
+                .padding(appearance.metrics.listPadding)
                 .background(CommandScrollStyle())
             }
             // AppKit supplies the overlay while SwiftUI lays out the full viewport.

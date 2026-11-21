@@ -35,7 +35,25 @@ content.commandPalette(isPresented: $showsCommands, palette: palette,
 
 `onDismiss` is SwiftUI's dismissal callback; it does not promise a particular responder-restoration or representable-destruction order.
 
-Retain a `CommandPalettePanel(palette:)` and call `show()` / `hide()`. Repeated `show()` focuses an already visible panel and preserves the query; showing after hiding begins empty. `isVisible` reports its visibility. Sheet and panel sessions may overlap without sharing selection or cancelling each other's observations. Sheets inherit their SwiftUI environment; the standalone panel uses app/system defaults, not a specific content view's locale or theme.
+Retain a `CommandPalettePanel(palette:)` and call `show()` / `hide()`. Repeated `show()` focuses an already visible panel and preserves the query; showing after hiding begins empty. `isVisible` reports its visibility. Sheet and panel sessions may overlap without sharing selection or cancelling each other's observations. Sheets inherit their SwiftUI environment; the standalone panel takes its appearance from its `appearance` property and otherwise uses app/system defaults, not a specific content view's locale or theme.
+
+## Customize appearance
+
+`CommandPaletteAppearance` scales the palette and restyles its fonts and colors. Apply it to a sheet with `.commandPaletteAppearance(_:)` outside `.commandPalette` (after it in the modifier chain), or pass it to a panel — setting `appearance` restyles a visible panel in place. The palette's frame bounds and the panel window are fixed; the size setting scales content within them.
+
+```swift
+let appearance = CommandPaletteAppearance(
+    size: .large,
+    titleFont: CommandPaletteFont(face: .named("Avenir Next")),
+    shortcutStyle: .compact,
+    selectionColor: .indigo.opacity(0.25)
+)
+content.commandPalette(isPresented: $showsCommands, palette: palette)
+    .commandPaletteAppearance(appearance)
+let panel = CommandPalettePanel(palette: palette, appearance: appearance)
+```
+
+Every field defaults to the built-in look, and `nil` font fields inherit, so changing a face keeps the size scaling. The composition is fixed — the search field, keyboard handling, and layout are not replaceable; build a custom UI on Core's `CommandList` data for that.
 
 ## Supply changing commands
 

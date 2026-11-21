@@ -8,7 +8,8 @@ extension CommandAppKitTests {
     @Suite(.serialized)
     @MainActor
     struct CommandPaletteStyleTests {
-        @Test func hostedResultsFillViewportWithOverlayScrollers() async throws {
+        @Test(arguments: [CommandPaletteAppearance.default, CommandPaletteAppearance(size: .large)])
+        func hostedResultsFillViewportWithOverlayScrollers(appearance: CommandPaletteAppearance) async throws {
             let defaults = UserDefaults.standard
             let arguments = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
             defaults.setVolatileDomain(arguments.merging(["AppleShowScrollBars": "Always"]) { _, new in new },
@@ -29,7 +30,8 @@ extension CommandAppKitTests {
                 window.orderOut(nil)
                 window.close()
             }
-            let host = NSHostingView(rootView: CommandPaletteView(session: session))
+            let host = NSHostingView(rootView: CommandPaletteView(session: session)
+                .commandPaletteAppearance(appearance))
             window.contentView = host
             window.makeKeyAndOrderFront(nil)
             try await Task.sleep(for: .milliseconds(100))

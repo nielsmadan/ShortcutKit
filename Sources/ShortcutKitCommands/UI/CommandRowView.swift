@@ -1,35 +1,51 @@
+import ShortcutField
 import ShortcutKit
 import SwiftUI
 
 struct CommandRowView: View {
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.commandPaletteAppearance) private var appearance
     let command: Command
+    let fonts: CommandRowFonts
     let isSelected: Bool
     let execute: () -> Void
 
     var body: some View {
+        let metrics = appearance.metrics
         Button(action: execute) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(command.displayName).font(.body)
+            HStack(spacing: metrics.rowContentSpacing) {
+                VStack(alignment: .leading, spacing: metrics.rowTextSpacing) {
+                    Text(command.displayName)
+                        .font(fonts.title)
+                        .foregroundStyle(appearance.textForeground)
                     if let subtitle = command.subtitle {
-                        Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                        Text(subtitle)
+                            .font(fonts.subtitle)
+                            .foregroundStyle(appearance.secondaryForeground)
                     }
                 }
-                Spacer(minLength: 8)
+                Spacer(minLength: metrics.rowSpacerMinLength)
                 if let shortcut = command.shortcut {
-                    Text(shortcut.displayString).font(.callout.monospaced())
-                        .foregroundStyle(.secondary)
+                    Group {
+                        if let style = appearance.shortcutStyle {
+                            ShortcutLabel(shortcut, style: style)
+                        } else {
+                            Text(shortcut.displayString)
+                        }
+                    }
+                    .font(fonts.shortcut)
+                    .foregroundStyle(appearance.secondaryForeground)
                 }
             }
-            .padding(10)
+            .padding(metrics.rowPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
-            .background(isSelected ? Color.accentColor.opacity(0.18) : Color.clear)
-            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .background(isSelected ? appearance.selectionFill : Color.clear)
+            .clipShape(RoundedRectangle(cornerRadius: metrics.rowCornerRadius))
             .overlay {
                 if isSelected, contrast == .increased {
-                    RoundedRectangle(cornerRadius: 6).stroke(Color.primary, lineWidth: 2)
+                    RoundedRectangle(cornerRadius: metrics.rowCornerRadius)
+                        .stroke(appearance.textColor ?? Color.primary, lineWidth: 2)
                 }
             }
         }

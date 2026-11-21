@@ -13,6 +13,9 @@ final class PaletteWiring: ObservableObject {
     @Published private(set) var tipMessage = "No tip selected"
     @Published private(set) var providerRevision = 1
     @Published var duplicateActivation = false
+    @Published var appearanceConfiguration = PaletteAppearanceConfiguration() {
+        didSet { panel.appearance = appearanceConfiguration.appearance }
+    }
 
     init(registry: ShortcutRegistry) {
         palette = CommandPalette(registry: registry)

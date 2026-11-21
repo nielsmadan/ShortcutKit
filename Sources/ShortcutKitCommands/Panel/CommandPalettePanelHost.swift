@@ -2,10 +2,32 @@ import AppKit
 import SwiftUI
 
 @MainActor
+struct CommandPalettePanelRoot: View {
+    let session: CommandPresentationSession
+    var appearance: CommandPaletteAppearance
+
+    var body: some View {
+        CommandPaletteView(session: session)
+            .environment(\.commandPaletteAppearance, appearance)
+    }
+}
+
+@MainActor
 final class CommandPalettePanelHost: NSPanel, NSWindowDelegate {
     private let palette: CommandPalette
     private(set) lazy var session = CommandPresentationSession(palette: palette) { [weak self] in
         self?.hidePalette()
+    }
+
+    var paletteAppearance: CommandPaletteAppearance {
+        didSet {
+            guard paletteAppearance != oldValue else { return }
+            hostingView?.rootView = CommandPalettePanelRoot(session: session, appearance: paletteAppearance)
+        }
+    }
+
+    private var hostingView: NSHostingView<CommandPalettePanelRoot>? {
+        contentView as? NSHostingView<CommandPalettePanelRoot>
     }
 
     private weak var previousWindow: NSWindow?
@@ -14,8 +36,9 @@ final class CommandPalettePanelHost: NSPanel, NSWindowDelegate {
     private var awaitingComposition = false
     private var applicationDeactivated = false
 
-    init(palette: CommandPalette) {
+    init(palette: CommandPalette, appearance: CommandPaletteAppearance = .default) {
         self.palette = palette
+        paletteAppearance = appearance
         super.init(contentRect: .zero, styleMask: [.titled, .fullSizeContentView, .nonactivatingPanel],
                    backing: .buffered, defer: false)
         isReleasedWhenClosed = false
@@ -26,7 +49,7 @@ final class CommandPalettePanelHost: NSPanel, NSWindowDelegate {
         titleVisibility = .hidden
         titlebarAppearsTransparent = true
         delegate = self
-        contentView = NSHostingView(rootView: CommandPaletteView(session: session))
+        contentView = NSHostingView(rootView: CommandPalettePanelRoot(session: session, appearance: appearance))
     }
 
     override var canBecomeKey: Bool {

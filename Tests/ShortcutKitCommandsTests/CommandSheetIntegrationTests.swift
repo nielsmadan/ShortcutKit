@@ -62,25 +62,17 @@ extension CommandAppKitTests {
             }
         }
 
-        func waitFor(_ condition: @MainActor () -> Bool) async throws {
-            for _ in 0 ..< 100 {
-                if condition() {
-                    return
-                }
-                try await Task.sleep(for: .milliseconds(20))
+        @MainActor
+        struct StyledHost: View {
+            @ObservedObject var model: Model
+            var body: some View {
+                Text("Underlying content")
+                    .frame(width: 640, height: 480)
+                    .commandPalette(isPresented: $model.showingPalette, palette: model.palette)
+                    .commandPaletteAppearance(CommandPaletteAppearance(
+                        searchFont: CommandPaletteFont(size: 21)
+                    ))
             }
-            #expect(condition())
-        }
-
-        func searchField(in root: NSView?) -> PaletteSearchField? {
-            var pending = root.map { [$0] } ?? []
-            while let view = pending.popLast() {
-                if let field = view as? PaletteSearchField {
-                    return field
-                }
-                pending.append(contentsOf: view.subviews)
-            }
-            return nil
         }
 
         @Test func localExecutionOpensReplacementAfterSwiftUISheetDismissal() async throws {
@@ -118,6 +110,28 @@ extension CommandAppKitTests {
             #expect(model.showingReplacement)
             #expect(window.attachedSheet != nil)
             #expect(window.attachedSheet !== sheet)
+        }
+
+        @Test func sheetInheritsAppearanceFromEnvironment() async throws {
+            _ = NSApplication.shared
+            let model = Model()
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 640, height: 480),
+                                  styleMask: [.titled, .closable], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.contentView = NSHostingView(rootView: StyledHost(model: model))
+            window.makeKeyAndOrderFront(nil)
+            defer {
+                if let sheet = window.attachedSheet {
+                    window.endSheet(sheet)
+                }
+                window.contentView = nil
+                window.orderOut(nil)
+                window.close()
+            }
+            model.showingPalette = true
+            try await waitFor { searchField(in: window.attachedSheet?.contentView) != nil }
+            let field = try #require(searchField(in: window.attachedSheet?.contentView))
+            #expect(field.font?.pointSize == 21)
         }
     }
 }

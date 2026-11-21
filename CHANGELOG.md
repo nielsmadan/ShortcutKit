@@ -13,6 +13,7 @@ The `0.x` line is pre-release: the public API is stabilizing toward 1.0 and may 
 - **[Commands]** Preserve text entered before the palette's deferred search-focus task completes.
 
 ### Added
+- **[Commands]** `CommandPaletteAppearance` — size scale, per-slot fonts (`CommandPaletteFont`), colors, and shortcut label style for the command palette; apply with `.commandPaletteAppearance(_:)` for sheets or `CommandPalettePanel(palette:appearance:)` / `appearance` for the panel. Defaults keep the built-in look.
 - **[Commands]** Optional fourth product `ShortcutKitCommands`: synchronous custom sources/providers, searchable registry actions, independent SwiftUI sheets and floating panels.
 - **[Core]** Immutable `Command` / `CommandList` data and fuzzy filtering; `includeInPalette` and localized `searchKeywords` action/key-binding metadata.
 - **[UI]** `HintHUDOptions.presentation` adds view-, window-, and screen-hosted hints. `ShortcutHintPresenter` coordinates one policy/timing stream across multiple windows and can keep a nonactivating hint panel above sheets.

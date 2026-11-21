@@ -22,3 +22,9 @@ Create one palette for a registry, register stable custom sources, and retain it
 ### Presentation
 
 - ``CommandPalettePanel``
+
+### Appearance
+
+- ``CommandPaletteAppearance``
+- ``CommandPaletteFont``
+- ``CommandPaletteSize``

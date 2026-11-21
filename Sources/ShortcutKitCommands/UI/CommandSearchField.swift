@@ -2,9 +2,16 @@ import AppKit
 import ShortcutField
 import SwiftUI
 
+struct CommandSearchFieldStyle: Equatable {
+    let font: NSFont
+    let textColor: Color?
+    let placeholderColor: Color?
+}
+
 @MainActor
 struct CommandSearchField: NSViewRepresentable {
     @ObservedObject var session: CommandPresentationSession
+    var style: CommandSearchFieldStyle
     var focusChanged: (Bool) -> Void = { _ in }
 
     func makeCoordinator() -> Coordinator {
@@ -31,15 +38,38 @@ struct CommandSearchField: NSViewRepresentable {
         field.focusInput = { [weak coordinator = context.coordinator] field in
             coordinator?.focusSearch(field)
         }
+        applyStyle(to: field)
+        context.coordinator.appliedStyle = style
         return field
     }
 
     func updateNSView(_ field: PaletteSearchField, context: Context) {
         context.coordinator.focusChanged = focusChanged
         context.coordinator.update(session: session, field: field)
-        if field.stringValue != session.query, !((field.currentEditor() as? NSTextView)?.hasMarkedText() ?? false) {
+        let hasMarkedText = (field.currentEditor() as? NSTextView)?.hasMarkedText() ?? false
+        if style != context.coordinator.appliedStyle, !hasMarkedText {
+            applyStyle(to: field)
+            context.coordinator.appliedStyle = style
+        }
+        if field.stringValue != session.query, !hasMarkedText {
             field.stringValue = session.query
         }
+    }
+
+    private func applyStyle(to field: PaletteSearchField) {
+        field.font = style.font
+        let color = style.textColor.map(NSColor.init) ?? .controlTextColor
+        field.textColor = color
+        if let editor = field.currentEditor() as? NSTextView {
+            editor.font = style.font
+            editor.textColor = color
+            editor.typingAttributes[.foregroundColor] = color
+        }
+        field.placeholderAttributedString = NSAttributedString(
+            string: commandString("Search commands"),
+            attributes: [.font: style.font,
+                         .foregroundColor: style.placeholderColor.map(NSColor.init) ?? .placeholderTextColor]
+        )
     }
 
     static func dismantleNSView(_ field: PaletteSearchField, coordinator: Coordinator) {
@@ -54,6 +84,7 @@ struct CommandSearchField: NSViewRepresentable {
     @MainActor
     final class Coordinator: NSObject, NSSearchFieldDelegate {
         var focusChanged: (Bool) -> Void
+        var appliedStyle: CommandSearchFieldStyle?
         private var session: CommandPresentationSession
         private var generation: UUID
         private weak var window: NSWindow?
@@ -171,7 +202,6 @@ final class PaletteSearchField: NSSearchField {
         isBezeled = false
         drawsBackground = false
         focusRingType = .none
-        font = .systemFont(ofSize: 16)
         (cell as? PaletteSearchCell)?.editor.handleCommand = { [weak self] event, marked in
             self?.commandHandler?(event, marked) ?? false
         }

@@ -132,6 +132,37 @@ extension CommandAppKitTests {
             #expect(host.session.isActive == false)
         }
 
+        @Test func appearanceRestylesVisiblePanelInPlace() async throws {
+            _ = NSApplication.shared
+            let palette = CommandPalette(registry: ShortcutRegistry(contexts: []))
+            let panel = CommandPalettePanel(
+                palette: palette,
+                appearance: CommandPaletteAppearance(searchFont: CommandPaletteFont(size: 19))
+            )
+            defer { panel.hide() }
+            panel.show()
+            #expect(panel.isVisible)
+            let host = try #require(NSApp.windows.compactMap { $0 as? CommandPalettePanelHost }.first { $0.isVisible })
+            defer { host.close() }
+            let contentView = try #require(host.contentView)
+            let generation = host.session.generation
+            host.session.updateQuery("kept")
+            let field = try #require(host.searchField)
+            for _ in 0 ..< 100 where field.font?.pointSize != 19 {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            #expect(field.font?.pointSize == 19)
+            panel.appearance = CommandPaletteAppearance(size: .large)
+            for _ in 0 ..< 100 where field.font?.pointSize != 18 {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            #expect(field.font?.pointSize == 18)
+            #expect(host.contentView === contentView)
+            #expect(host.session.generation == generation)
+            #expect(host.session.isActive)
+            #expect(host.session.query == "kept")
+        }
+
         @Test func publicOwnerTeardownClosesItsReusableHost() throws {
             _ = NSApplication.shared
             var panel: CommandPalettePanel? = CommandPalettePanel(
