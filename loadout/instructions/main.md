@@ -46,7 +46,7 @@ just release minor    # Propose a minor bump through the same confirmation flow
 just release --dry-run # Inspect the release proposal without checks or publication
 ```
 
-`pre-commit` (via `lefthook`) auto-runs `swiftformat` + `swiftlint --strict` on staged Swift files; `pre-push` runs `swift build` + `swift test`. Run `just setup` on a fresh checkout to resolve dependencies and install hooks.
+`pre-commit` (via `lefthook`) auto-runs `swiftformat` + `swiftlint --strict` on staged Swift files; `pre-push` runs `just check` and `just build-docs` through `curtains run`, so pushing needs `curtains` on `PATH` and `just release` skips whatever the push already passed. Run `just setup` on a fresh checkout to resolve dependencies and install hooks.
 
 ## Coding Style & Naming Conventions
 
