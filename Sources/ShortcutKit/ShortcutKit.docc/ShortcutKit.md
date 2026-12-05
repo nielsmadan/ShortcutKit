@@ -92,7 +92,7 @@ For a searchable sheet or floating command palette, add **ShortcutKitCommands**.
 
 - ``KeyBindings``
 
-### Commands
+### Command Data
 
 - ``Command``
 - ``CommandList``
