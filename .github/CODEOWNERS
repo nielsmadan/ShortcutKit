@@ -1,0 +1,3 @@
+/.github/CODEOWNERS @nielsmadan
+/scripts/release.json @nielsmadan
+/.spi.yml @nielsmadan
