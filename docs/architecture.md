@@ -59,7 +59,7 @@ edit plan, so neither schema can commit a document invalid for the other.
 ## Documentation ownership
 
 The DocC catalogs under `Sources/<Target>/<Target>.docc/` document public APIs and adopter workflows.
-This file owns package boundaries and invariants, `docs/decisions/` owns rationale, and `docs/ROADMAP.md` owns accepted future work.
+This file owns package boundaries and invariants; `docs/decisions/` owns rationale.
 
 ## Command palette
 

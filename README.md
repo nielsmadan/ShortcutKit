@@ -6,7 +6,7 @@
 
 VS Code–style keybindings for native macOS apps. Higher-level shortcut management built on top of [ShortcutField](https://github.com/nielsmadan/ShortcutField).
 
-> ⚠️ **Pre-release.** ShortcutKit is under active development. Public API stabilizes at 1.0 alongside the documentation site at `shortcutkit.dev`. Track what's planned in the [roadmap](docs/ROADMAP.md).
+> ShortcutKit is under active development. The public API may change before 1.0.
 
 ## Products
 
@@ -23,7 +23,7 @@ Swift Package Manager (pre-1.0 — pin a minor version, as the API may change):
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/nielsmadan/ShortcutKit", from: "0.5.1")
+    .package(url: "https://github.com/nielsmadan/ShortcutKit", .upToNextMinor(from: "0.9.0"))
 ]
 ```
 
@@ -47,9 +47,7 @@ Add the optional `ShortcutKitCommands` product to present registry actions and c
 
 ## Status
 
-All four products — `ShortcutKit` (Core), `ShortcutKitUI`, `ShortcutKitGlobal`, and `ShortcutKitCommands` — are implemented in this checkout. Commands is unreleased; the installation version above does not include it. The public API is stabilizing toward 1.0; the `shortcutkit.dev` docs site is still to come.
-
-See [`docs/ROADMAP.md`](docs/ROADMAP.md) for the forward-looking backlog and [`docs/architecture.md`](docs/architecture.md) for package boundaries and invariants.
+All four products ship in v0.9.0, including `ShortcutKitCommands`. See the [documentation overview](docs/overview.md) for package internals and design decisions.
 
 ## Releases
 

@@ -30,8 +30,8 @@ Two tests decide which layer owns a fix of this kind:
   ShortcutField 2.4.0; ShortcutKit needed **no code change** — that inheritance
   is the signal the layering was right.
 - ShortcutField's gate returns `.ignored`, indistinguishable from "did not
-  match", so ShortcutKit cannot report *why* a keystroke vanished. Tracked in
-  `docs/ROADMAP.md` under cross-repo follow-ups.
+  match", so ShortcutKit cannot report *why* a keystroke vanished. See the historical
+  [cross-repo follow-ups](https://github.com/nielsmadan/ShortcutKit/blob/b2cc5e7f6f3cd2576daf5a7e1a03ff9787f5f44b/docs/ROADMAP.md#cross-repo-follow-ups-shortcutfield).
 - Generalised beyond the original brief: Escape and F1–F20 fire in fields as
   "keys that produce no text", while navigation and editing keys deliberately
   stay with the field because they act on the text.

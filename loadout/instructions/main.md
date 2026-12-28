@@ -18,12 +18,12 @@ Where to look:
 | Need | Doc |
 |---|---|
 | Public API, concepts, guides | DocC catalogs (`Sources/<Target>/<Target>.docc/`), published to Swift Package Index |
-| Decided post-1.0 limitations | [`docs/ROADMAP.md`](docs/ROADMAP.md) |
+| Documentation index | `docs/overview.md` from the repository root |
 | Why something is the way it is | [`docs/decisions/`](docs/decisions/) (ADRs) |
 | How ShortcutField actually behaves | [`docs/reference/shortcutfield.md`](docs/reference/shortcutfield.md) |
 | Package boundaries & invariants | [`docs/architecture.md`](docs/architecture.md) |
 
-Temporary planning files are local working material. Anything durable belongs in `docs/architecture.md`, `docs/decisions/`, `docs/reference/`, `docs/ROADMAP.md`, this file, or the DocC catalogs. Completed tracked plans are recoverable through git history.
+Temporary planning files are local working material. Anything durable belongs in `docs/architecture.md`, `docs/decisions/`, `docs/reference/`, this file, or the DocC catalogs. Completed tracked plans are recoverable through git history.
 
 ## Build, Test, and Development Commands
 
@@ -96,20 +96,7 @@ A missing key is invisible in English: `String(localized:)` falls back to the ke
 
 Don't use the squash-commits skill's default `git merge --squash <tip> && git commit` here: the lefthook pre-commit reformats staged content (rebuilt tree diverges) and `rerere.enabled=true` replays stale conflict resolutions, producing phantom conflicts mid-rebuild. Rebuild the chain with `git commit-tree` instead (stamp each group-tip's exact tree onto a parent chain — no hook, no merge, no rerere), then `git reset --soft`. Verify `git diff ORIG_TIP NEW` is empty and keep a backup tag first.
 
-## Phase status & phase-aware work
-
-The original package plan used four sequential phases. The three library products in that original plan are implemented and tested; the public API is stabilizing toward 1.0. ShortcutKitCommands was subsequently added as a fourth library product. Its automated checks pass; native GUI acceptance remains outstanding (including real IME, VoiceOver, external-app focus, Spaces/full-screen, and macOS 13).
-
-| Phase | Target | Status |
-|---|---|---|
-| Phase 1 | `ShortcutKit` (Core) | Implemented (pre-1.0) |
-| Phase 2 | `ShortcutKitUI` | Implemented (pre-1.0) |
-| Phase 3 | `ShortcutKitGlobal` | Implemented (pre-1.0) |
-| Phase 4 | `shortcutkit.dev` docs site | Not started |
-
-Each phase has its own brainstorm → spec → plan → execute cycle. Avoid pulling work from a later phase into an earlier one without revisiting the phase boundaries.
-
-## Cross-phase invariants
+## Package invariants
 
 All invariants in [`docs/architecture.md`](docs/architecture.md) are load-bearing. The high-impact ones for day-to-day work:
 
