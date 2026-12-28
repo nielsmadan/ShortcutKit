@@ -1,6 +1,6 @@
 # 0007: Command palette boundaries and lifecycle
 
-Status: Accepted, implemented in the unreleased checkout.
+Status: Accepted; shipped in v0.9.0.
 
 ## Context
 

@@ -147,9 +147,8 @@ reports `false`. Detecting it needs an async `evaluateJavaScript` round trip, an
 this runs synchronously inside an `NSEvent` monitor.
 
 **The gate returns `.ignored`** — the same value as "did not match". A caller
-cannot distinguish a focus-gated keystroke from an unbound one. This is what
-blocks our debug surface from reporting the reason; tracked in
-`docs/ROADMAP.md`.
+cannot distinguish a focus-gated keystroke from an unbound one, so ShortcutKit
+cannot report the reason in debug events.
 
 ## Internal seams we rely on
 

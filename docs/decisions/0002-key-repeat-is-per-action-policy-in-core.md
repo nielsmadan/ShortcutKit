@@ -27,8 +27,8 @@ only place that sees both the `NSEvent` and the matched action —
 - No ShortcutField release needed; the change did not couple to work in flight
   there.
 - `.onShortcut` adopters cannot opt out of auto-repeat. Accepted; if anyone
-  asks, the primitive moves down and the field becomes a pass-through. Tracked
-  in `docs/ROADMAP.md`.
+  asks, the primitive moves down and the field becomes a pass-through. See the historical
+  [cross-repo follow-ups](https://github.com/nielsmadan/ShortcutKit/blob/b2cc5e7f6f3cd2576daf5a7e1a03ff9787f5f44b/docs/ROADMAP.md#cross-repo-follow-ups-shortcutfield).
 - A suppressed repeat still returns `.fired` so the event is consumed —
   otherwise held-key repeats leak into the responder chain and beep.
 - Reading `NSEvent.isARepeat` throws on scroll and gesture events, so the
